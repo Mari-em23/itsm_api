@@ -1,0 +1,104 @@
+using Microsoft.EntityFrameworkCore;
+using Itsmi.Api.Entities;
+
+namespace Itsmi.Api.Data;
+
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<User> Users { get; set; } = null!;
+    public DbSet<Role> Roles { get; set; } = null!;
+    public DbSet<UserRole> UserRoles { get; set; } = null!;
+    public DbSet<Category> Categories { get; set; } = null!;
+    public DbSet<Priority> Priorities { get; set; } = null!;
+    public DbSet<IncidentStatus> IncidentStatuses { get; set; } = null!;
+    public DbSet<IncidentReopeningRequestStatus> IncidentReopeningRequestStatuses { get; set; } = null!;
+
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.Property(e => e.Username).HasMaxLength(100);
+            entity.Property(e => e.FirstName).HasMaxLength(256);
+            entity.Property(e => e.LastName).HasMaxLength(256);
+            entity.Property(e => e.Email).HasMaxLength(256);
+            //  Ill add max length for PasswordHash once I know the hashing algorithm and its output length
+
+            entity.HasIndex(e => e.Username).IsUnique();
+            entity.HasIndex(e => e.Email).IsUnique();
+        });
+        modelBuilder.Entity<Role>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.HasData(
+                new Role { Id = 1, Label = "Administrator" },
+                new Role { Id = 2, Label = "Technician" },
+                new Role { Id = 3, Label = "Employee" }
+            );
+            entity.Property(e => e.Label).HasMaxLength(100);
+            entity.HasIndex(e => e.Label).IsUnique();
+        });
+        modelBuilder.Entity<UserRole>(entity =>
+        {
+            // Configure composite primary key
+            entity.HasKey(ur => new { ur.UserId, ur.RoleId }); 
+        });
+        modelBuilder.Entity<Category>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.HasData(
+                new Category { Id = 1, Label = "Hardware", Description = "Issues related to hardware components." }, 
+                new Category { Id = 2, Label = "Software", Description = "Issues related to software applications." },
+                new Category { Id = 3, Label = "Network", Description = "Issues related to network connectivity and performance." },
+                new Category { Id = 4, Label = "Access and accounts", Description = "Issues related to user access and account management." },
+                new Category { Id = 5, Label = "Email", Description = "Issues related to email services and configurations." },
+                new Category { Id = 6, Label = "Printing", Description = "Issues related to printing devices and print jobs." },
+                new Category { Id = 7, Label = "Other", Description = "Issues that do not fall under other categories." }
+            );
+            entity.Property(e => e.Label).HasMaxLength(100);
+            entity.Property(e => e.Description).HasMaxLength(450);
+            entity.HasIndex(e => e.Label).IsUnique();
+        });
+        modelBuilder.Entity<Priority>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.HasData(
+                new Priority { Id = 1, Label = "Low" },
+                new Priority { Id = 2, Label = "Medium" },
+                new Priority { Id = 3, Label = "High" },
+                new Priority { Id = 4, Label = "Critical" }
+            );
+            entity.Property(e => e.Label).HasMaxLength(100);
+            entity.HasIndex(e => e.Label).IsUnique();
+        });
+        modelBuilder.Entity<IncidentStatus>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.HasData(
+                new IncidentStatus { Id = 1, Label = "Pending" },
+                new IncidentStatus { Id = 2, Label = "Ongoing" },
+                new IncidentStatus { Id = 3, Label = "Done" },
+                new IncidentStatus { Id = 4, Label = "Cancelled" }
+            );
+            entity.Property(e => e.Label).HasMaxLength(100);
+            entity.HasIndex(e => e.Label).IsUnique();
+        });
+        modelBuilder.Entity<IncidentReopeningRequestStatus>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.HasData(
+                new IncidentReopeningRequestStatus { Id = 1, Label = "Pending" },
+                new IncidentReopeningRequestStatus { Id = 2, Label = "Accepted" },
+                new IncidentReopeningRequestStatus { Id = 3, Label = "Rejected" }
+            );
+            entity.Property(e => e.Label).HasMaxLength(100);
+            entity.HasIndex(e => e.Label).IsUnique();
+        });
+    }
+}
