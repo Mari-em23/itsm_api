@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<Priority> Priorities { get; set; } = null!;
     public DbSet<IncidentStatus> IncidentStatuses { get; set; } = null!;
     public DbSet<IncidentReopeningRequestStatus> IncidentReopeningRequestStatuses { get; set; } = null!;
+    public DbSet<Incident> Incidents { get; set; } = null!;
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -32,6 +33,8 @@ public class AppDbContext : DbContext
 
             entity.HasIndex(e => e.Username).IsUnique();
             entity.HasIndex(e => e.Email).IsUnique();
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()"); 
         });
         modelBuilder.Entity<Role>(entity =>
         {
@@ -99,6 +102,22 @@ public class AppDbContext : DbContext
             );
             entity.Property(e => e.Label).HasMaxLength(100);
             entity.HasIndex(e => e.Label).IsUnique();
+        });
+        modelBuilder.Entity<Incident>(entity =>
+        {
+            entity.Property(e => e.TicketReference).HasMaxLength(100);
+            entity.Property(e => e.Title).HasMaxLength(256);
+            entity.Property(e => e.Description).HasMaxLength(2000);
+            entity.Property(e => e.ResolutionDescription).HasMaxLength(2000);
+            entity.HasIndex(e => e.TicketReference).IsUnique();
+            entity.Property(e => e.SubmittedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(e => e.PriorityId).HasDefaultValue(2); // Default to Medium priority
+            entity.Property(e => e.StatusId).HasDefaultValue(1); // Default to Pending status
+            entity.HasOne(i => i.Submitter).WithMany().HasForeignKey(i => i.SubmittedBy).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(i => i.Category).WithMany().HasForeignKey(i => i.CategoryId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(i => i.Priority).WithMany().HasForeignKey(i => i.PriorityId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(i => i.Status).WithMany().HasForeignKey(i => i.StatusId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(i => i.Assignee).WithMany().HasForeignKey(i => i.AssignedTo).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

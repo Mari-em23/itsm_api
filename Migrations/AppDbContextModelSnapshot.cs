@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261220114125_InitialCreate";
+    public override string LastMigrationId => "20261221192705_AddIncidents";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -96,6 +96,105 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         Description = "Issues that do not fall under other categories.",
                         Label = "Other"
                     });
+            });
+
+        modelBuilder.Entity("Itsmi.Api.Entities.Incident", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasColumnName("id");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime?>("ArchivedAt")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("archived_at");
+
+                b.Property<int?>("AssignedTo")
+                    .HasColumnType("int")
+                    .HasColumnName("assigned_to");
+
+                b.Property<int>("CategoryId")
+                    .HasColumnType("int")
+                    .HasColumnName("category_id");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)")
+                    .HasColumnName("description");
+
+                b.Property<int>("PriorityId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasDefaultValue(2)
+                    .HasColumnName("priority_id");
+
+                b.Property<DateTime?>("ResolutionDeadline")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("resolution_deadline");
+
+                b.Property<string>("ResolutionDescription")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)")
+                    .HasColumnName("resolution_description");
+
+                b.Property<DateTime?>("ResolvedAt")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("resolved_at");
+
+                b.Property<int>("StatusId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasDefaultValue(1)
+                    .HasColumnName("status_id");
+
+                b.Property<DateTime>("SubmittedAt")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("datetime2")
+                    .HasColumnName("submitted_at")
+                    .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                b.Property<int>("SubmittedBy")
+                    .HasColumnType("int")
+                    .HasColumnName("submitted_by");
+
+                b.Property<string>("TicketReference")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)")
+                    .HasColumnName("ticket_reference");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(256)
+                    .HasColumnType("nvarchar(256)")
+                    .HasColumnName("title");
+
+                b.HasKey("Id")
+                    .HasName("pk_incidents");
+
+                b.HasIndex("AssignedTo")
+                    .HasDatabaseName("ix_incidents_assigned_to");
+
+                b.HasIndex("CategoryId")
+                    .HasDatabaseName("ix_incidents_category_id");
+
+                b.HasIndex("PriorityId")
+                    .HasDatabaseName("ix_incidents_priority_id");
+
+                b.HasIndex("StatusId")
+                    .HasDatabaseName("ix_incidents_status_id");
+
+                b.HasIndex("SubmittedBy")
+                    .HasDatabaseName("ix_incidents_submitted_by");
+
+                b.HasIndex("TicketReference")
+                    .IsUnique()
+                    .HasDatabaseName("ix_incidents_ticket_reference");
+
+                b.ToTable("incidents");
             });
 
         modelBuilder.Entity("Itsmi.Api.Entities.IncidentReopeningRequestStatus", b =>
@@ -274,8 +373,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
                 b.Property<DateTime>("CreatedAt")
+                    .ValueGeneratedOnAdd()
                     .HasColumnType("datetime2")
-                    .HasColumnName("created_at");
+                    .HasColumnName("created_at")
+                    .HasDefaultValueSql("SYSUTCDATETIME()");
 
                 b.Property<string>("Email")
                     .IsRequired()
@@ -290,7 +391,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("first_name");
 
                 b.Property<bool>("IsActive")
+                    .ValueGeneratedOnAdd()
                     .HasColumnType("bit")
+                    .HasDefaultValue(true)
                     .HasColumnName("is_active");
 
                 b.Property<string>("LastName")
@@ -341,6 +444,53 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_user_roles_role_id");
 
                 b.ToTable("user_roles");
+            });
+
+        modelBuilder.Entity("Itsmi.Api.Entities.Incident", b =>
+            {
+                b.HasOne("Itsmi.Api.Entities.User", "Assignee")
+                    .WithMany()
+                    .HasForeignKey("AssignedTo")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_incidents_users_assigned_to");
+
+                b.HasOne("Itsmi.Api.Entities.Category", "Category")
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_incidents_categories_category_id");
+
+                b.HasOne("Itsmi.Api.Entities.Priority", "Priority")
+                    .WithMany()
+                    .HasForeignKey("PriorityId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_incidents_priorities_priority_id");
+
+                b.HasOne("Itsmi.Api.Entities.IncidentStatus", "Status")
+                    .WithMany()
+                    .HasForeignKey("StatusId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_incidents_incident_statuses_status_id");
+
+                b.HasOne("Itsmi.Api.Entities.User", "Submitter")
+                    .WithMany()
+                    .HasForeignKey("SubmittedBy")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_incidents_users_submitted_by");
+
+                b.Navigation("Assignee");
+
+                b.Navigation("Category");
+
+                b.Navigation("Priority");
+
+                b.Navigation("Status");
+
+                b.Navigation("Submitter");
             });
 
         modelBuilder.Entity("Itsmi.Api.Entities.UserRole", b =>
