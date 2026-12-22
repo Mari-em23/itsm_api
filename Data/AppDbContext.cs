@@ -18,6 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<IncidentStatus> IncidentStatuses { get; set; } = null!;
     public DbSet<IncidentReopeningRequestStatus> IncidentReopeningRequestStatuses { get; set; } = null!;
     public DbSet<Incident> Incidents { get; set; } = null!;
+    public DbSet<IncidentReopeningRequest> IncidentReopeningRequests { get; set; } = null!;
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -118,6 +119,17 @@ public class AppDbContext : DbContext
             entity.HasOne(i => i.Priority).WithMany().HasForeignKey(i => i.PriorityId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(i => i.Status).WithMany().HasForeignKey(i => i.StatusId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(i => i.Assignee).WithMany().HasForeignKey(i => i.AssignedTo).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<IncidentReopeningRequest>(entity =>
+        {
+            entity.Property(e => e.Reason).HasMaxLength(2000);
+            entity.Property(e => e.RejectionReason).HasMaxLength(2000);
+            entity.Property(e => e.RequestedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.Property(e => e.StatusId).HasDefaultValue(1); // Default to Pending status
+            entity.HasOne(r => r.Incident).WithMany().HasForeignKey(r => r.IncidentId).OnDelete(DeleteBehavior.Restrict); 
+            entity.HasOne(r => r.Status).WithMany().HasForeignKey(r => r.StatusId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(r => r.Reviewer).WithMany().HasForeignKey(r => r.ReviewedBy).OnDelete(DeleteBehavior.Restrict);
+            entity.HasIndex(r => r.IncidentId).IsUnique().HasFilter("[status_id] = 1"); // Ensure only one pending request per incident
         });
     }
 }

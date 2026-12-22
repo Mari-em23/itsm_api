@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261221192705_AddIncidents";
+    public override string LastMigrationId => "20261222101605_AddReopeningRequests";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -195,6 +195,67 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_incidents_ticket_reference");
 
                 b.ToTable("incidents");
+            });
+
+        modelBuilder.Entity("Itsmi.Api.Entities.IncidentReopeningRequest", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasColumnName("id");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("IncidentId")
+                    .HasColumnType("int")
+                    .HasColumnName("incident_id");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)")
+                    .HasColumnName("reason");
+
+                b.Property<string>("RejectionReason")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)")
+                    .HasColumnName("rejection_reason");
+
+                b.Property<DateTime>("RequestedAt")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("datetime2")
+                    .HasColumnName("requested_at")
+                    .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                b.Property<DateTime?>("ReviewedAt")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("reviewed_at");
+
+                b.Property<int?>("ReviewedBy")
+                    .HasColumnType("int")
+                    .HasColumnName("reviewed_by");
+
+                b.Property<int>("StatusId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasDefaultValue(1)
+                    .HasColumnName("status_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_incident_reopening_requests");
+
+                b.HasIndex("IncidentId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_incident_reopening_requests_incident_id")
+                    .HasFilter("[status_id] = 1");
+
+                b.HasIndex("ReviewedBy")
+                    .HasDatabaseName("ix_incident_reopening_requests_reviewed_by");
+
+                b.HasIndex("StatusId")
+                    .HasDatabaseName("ix_incident_reopening_requests_status_id");
+
+                b.ToTable("incident_reopening_requests");
             });
 
         modelBuilder.Entity("Itsmi.Api.Entities.IncidentReopeningRequestStatus", b =>
@@ -491,6 +552,35 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Status");
 
                 b.Navigation("Submitter");
+            });
+
+        modelBuilder.Entity("Itsmi.Api.Entities.IncidentReopeningRequest", b =>
+            {
+                b.HasOne("Itsmi.Api.Entities.Incident", "Incident")
+                    .WithMany()
+                    .HasForeignKey("IncidentId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_incident_reopening_requests_incidents_incident_id");
+
+                b.HasOne("Itsmi.Api.Entities.User", "Reviewer")
+                    .WithMany()
+                    .HasForeignKey("ReviewedBy")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_incident_reopening_requests_users_reviewed_by");
+
+                b.HasOne("Itsmi.Api.Entities.IncidentReopeningRequestStatus", "Status")
+                    .WithMany()
+                    .HasForeignKey("StatusId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_incident_reopening_requests_incident_reopening_request_statuses_status_id");
+
+                b.Navigation("Incident");
+
+                b.Navigation("Reviewer");
+
+                b.Navigation("Status");
             });
 
         modelBuilder.Entity("Itsmi.Api.Entities.UserRole", b =>
