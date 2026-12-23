@@ -19,7 +19,8 @@ public class AppDbContext : DbContext
     public DbSet<IncidentReopeningRequestStatus> IncidentReopeningRequestStatuses { get; set; } = null!;
     public DbSet<Incident> Incidents { get; set; } = null!;
     public DbSet<IncidentReopeningRequest> IncidentReopeningRequests { get; set; } = null!;
-
+    public DbSet<ActionName> ActionNames { get; set; } = null!;
+    public DbSet<IncidentActivity> IncidentActivities { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -130,6 +131,41 @@ public class AppDbContext : DbContext
             entity.HasOne(r => r.Status).WithMany().HasForeignKey(r => r.StatusId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(r => r.Reviewer).WithMany().HasForeignKey(r => r.ReviewedBy).OnDelete(DeleteBehavior.Restrict);
             entity.HasIndex(r => r.IncidentId).IsUnique().HasFilter("[status_id] = 1"); // Ensure only one pending request per incident
+        });
+        modelBuilder.Entity<ActionName>(entity =>
+        {
+            entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.HasData(
+                new ActionName { Id = 1, Label = "Create" },
+                new ActionName { Id = 2, Label = "Assign" },
+                new ActionName { Id = 3, Label = "Change Priority" },
+                new ActionName { Id = 4, Label = "Change Status" },
+                new ActionName { Id = 5, Label = "Change Resolution Deadline" },
+                new ActionName { Id = 6, Label = "Cancel" },
+                new ActionName { Id = 7, Label = "Archive" },
+                new ActionName { Id = 8, Label = "Restore" },
+                new ActionName { Id = 9, Label = "Request Reopening" },
+                new ActionName { Id = 10, Label = "Accept Reopening" },
+                new ActionName { Id = 11, Label = "Reject Reopening" }
+            );
+            entity.Property(e => e.Label).HasMaxLength(100);
+            entity.HasIndex(e => e.Label).IsUnique();
+        });
+        modelBuilder.Entity<IncidentActivity>(entity =>
+        {
+            entity.Property(e => e.PreviousResolutionDescription).HasMaxLength(2000);
+            entity.Property(e => e.NewResolutionDescription).HasMaxLength(2000);
+            entity.Property(e => e.ActionTime).HasDefaultValueSql("SYSUTCDATETIME()");
+            entity.HasOne(a => a.Actor).WithMany().HasForeignKey(a => a.ActorId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.ActionName).WithMany().HasForeignKey(a => a.ActionNameId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.Incident).WithMany().HasForeignKey(a => a.IncidentId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.PreviousPriority).WithMany().HasForeignKey(a => a.PreviousPriorityId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.NewPriority).WithMany().HasForeignKey(a => a.NewPriorityId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.ReopeningRequest).WithMany().HasForeignKey(a => a.ReopeningRequestId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.PreviousStatus).WithMany().HasForeignKey(a => a.PreviousStatusId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.NewStatus).WithMany().HasForeignKey(a => a.NewStatusId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.PreviousAssignedToUser).WithMany().HasForeignKey(a => a.PreviousAssignedTo).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(a => a.NewAssignedToUser).WithMany().HasForeignKey(a => a.NewAssignedTo).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

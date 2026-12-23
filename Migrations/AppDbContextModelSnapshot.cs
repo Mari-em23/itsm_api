@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222101605_AddReopeningRequests";
+    public override string LastMigrationId => "20261223120657_AddedPreviousAndNewResolutionDescColumnsToActivity";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,85 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("Itsmi.Api.Entities.ActionName", b =>
+            {
+                b.Property<int>("Id")
+                    .HasColumnType("int")
+                    .HasColumnName("id");
+
+                b.Property<string>("Label")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)")
+                    .HasColumnName("label");
+
+                b.HasKey("Id")
+                    .HasName("pk_action_names");
+
+                b.HasIndex("Label")
+                    .IsUnique()
+                    .HasDatabaseName("ix_action_names_label");
+
+                b.ToTable("action_names");
+
+                b.HasData(
+                    new
+                    {
+                        Id = 1,
+                        Label = "Create"
+                    },
+                    new
+                    {
+                        Id = 2,
+                        Label = "Assign"
+                    },
+                    new
+                    {
+                        Id = 3,
+                        Label = "Change Priority"
+                    },
+                    new
+                    {
+                        Id = 4,
+                        Label = "Change Status"
+                    },
+                    new
+                    {
+                        Id = 5,
+                        Label = "Change Resolution Deadline"
+                    },
+                    new
+                    {
+                        Id = 6,
+                        Label = "Cancel"
+                    },
+                    new
+                    {
+                        Id = 7,
+                        Label = "Archive"
+                    },
+                    new
+                    {
+                        Id = 8,
+                        Label = "Restore"
+                    },
+                    new
+                    {
+                        Id = 9,
+                        Label = "Request Reopening"
+                    },
+                    new
+                    {
+                        Id = 10,
+                        Label = "Accept Reopening"
+                    },
+                    new
+                    {
+                        Id = 11,
+                        Label = "Reject Reopening"
+                    });
+            });
 
         modelBuilder.Entity("Itsmi.Api.Entities.Category", b =>
             {
@@ -195,6 +274,115 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_incidents_ticket_reference");
 
                 b.ToTable("incidents");
+            });
+
+        modelBuilder.Entity("Itsmi.Api.Entities.IncidentActivity", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int")
+                    .HasColumnName("id");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("ActionNameId")
+                    .HasColumnType("int")
+                    .HasColumnName("action_name_id");
+
+                b.Property<DateTime>("ActionTime")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("datetime2")
+                    .HasColumnName("action_time")
+                    .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                b.Property<int>("ActorId")
+                    .HasColumnType("int")
+                    .HasColumnName("actor_id");
+
+                b.Property<int>("IncidentId")
+                    .HasColumnType("int")
+                    .HasColumnName("incident_id");
+
+                b.Property<int?>("NewAssignedTo")
+                    .HasColumnType("int")
+                    .HasColumnName("new_assigned_to");
+
+                b.Property<int?>("NewPriorityId")
+                    .HasColumnType("int")
+                    .HasColumnName("new_priority_id");
+
+                b.Property<DateTime?>("NewResolutionDeadline")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("new_resolution_deadline");
+
+                b.Property<string>("NewResolutionDescription")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)")
+                    .HasColumnName("new_resolution_description");
+
+                b.Property<int?>("NewStatusId")
+                    .HasColumnType("int")
+                    .HasColumnName("new_status_id");
+
+                b.Property<int?>("PreviousAssignedTo")
+                    .HasColumnType("int")
+                    .HasColumnName("previous_assigned_to");
+
+                b.Property<int?>("PreviousPriorityId")
+                    .HasColumnType("int")
+                    .HasColumnName("previous_priority_id");
+
+                b.Property<DateTime?>("PreviousResolutionDeadline")
+                    .HasColumnType("datetime2")
+                    .HasColumnName("previous_resolution_deadline");
+
+                b.Property<string>("PreviousResolutionDescription")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)")
+                    .HasColumnName("previous_resolution_description");
+
+                b.Property<int?>("PreviousStatusId")
+                    .HasColumnType("int")
+                    .HasColumnName("previous_status_id");
+
+                b.Property<int?>("ReopeningRequestId")
+                    .HasColumnType("int")
+                    .HasColumnName("reopening_request_id");
+
+                b.HasKey("Id")
+                    .HasName("pk_incident_activities");
+
+                b.HasIndex("ActionNameId")
+                    .HasDatabaseName("ix_incident_activities_action_name_id");
+
+                b.HasIndex("ActorId")
+                    .HasDatabaseName("ix_incident_activities_actor_id");
+
+                b.HasIndex("IncidentId")
+                    .HasDatabaseName("ix_incident_activities_incident_id");
+
+                b.HasIndex("NewAssignedTo")
+                    .HasDatabaseName("ix_incident_activities_new_assigned_to");
+
+                b.HasIndex("NewPriorityId")
+                    .HasDatabaseName("ix_incident_activities_new_priority_id");
+
+                b.HasIndex("NewStatusId")
+                    .HasDatabaseName("ix_incident_activities_new_status_id");
+
+                b.HasIndex("PreviousAssignedTo")
+                    .HasDatabaseName("ix_incident_activities_previous_assigned_to");
+
+                b.HasIndex("PreviousPriorityId")
+                    .HasDatabaseName("ix_incident_activities_previous_priority_id");
+
+                b.HasIndex("PreviousStatusId")
+                    .HasDatabaseName("ix_incident_activities_previous_status_id");
+
+                b.HasIndex("ReopeningRequestId")
+                    .HasDatabaseName("ix_incident_activities_reopening_request_id");
+
+                b.ToTable("incident_activities");
             });
 
         modelBuilder.Entity("Itsmi.Api.Entities.IncidentReopeningRequest", b =>
@@ -552,6 +740,92 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Status");
 
                 b.Navigation("Submitter");
+            });
+
+        modelBuilder.Entity("Itsmi.Api.Entities.IncidentActivity", b =>
+            {
+                b.HasOne("Itsmi.Api.Entities.ActionName", "ActionName")
+                    .WithMany()
+                    .HasForeignKey("ActionNameId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_incident_activities_action_names_action_name_id");
+
+                b.HasOne("Itsmi.Api.Entities.User", "Actor")
+                    .WithMany()
+                    .HasForeignKey("ActorId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_incident_activities_users_actor_id");
+
+                b.HasOne("Itsmi.Api.Entities.Incident", "Incident")
+                    .WithMany()
+                    .HasForeignKey("IncidentId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("fk_incident_activities_incidents_incident_id");
+
+                b.HasOne("Itsmi.Api.Entities.User", "NewAssignedToUser")
+                    .WithMany()
+                    .HasForeignKey("NewAssignedTo")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_incident_activities_users_new_assigned_to");
+
+                b.HasOne("Itsmi.Api.Entities.Priority", "NewPriority")
+                    .WithMany()
+                    .HasForeignKey("NewPriorityId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_incident_activities_priorities_new_priority_id");
+
+                b.HasOne("Itsmi.Api.Entities.IncidentStatus", "NewStatus")
+                    .WithMany()
+                    .HasForeignKey("NewStatusId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_incident_activities_incident_statuses_new_status_id");
+
+                b.HasOne("Itsmi.Api.Entities.User", "PreviousAssignedToUser")
+                    .WithMany()
+                    .HasForeignKey("PreviousAssignedTo")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_incident_activities_users_previous_assigned_to");
+
+                b.HasOne("Itsmi.Api.Entities.Priority", "PreviousPriority")
+                    .WithMany()
+                    .HasForeignKey("PreviousPriorityId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_incident_activities_priorities_previous_priority_id");
+
+                b.HasOne("Itsmi.Api.Entities.IncidentStatus", "PreviousStatus")
+                    .WithMany()
+                    .HasForeignKey("PreviousStatusId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_incident_activities_incident_statuses_previous_status_id");
+
+                b.HasOne("Itsmi.Api.Entities.IncidentReopeningRequest", "ReopeningRequest")
+                    .WithMany()
+                    .HasForeignKey("ReopeningRequestId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .HasConstraintName("fk_incident_activities_incident_reopening_requests_reopening_request_id");
+
+                b.Navigation("ActionName");
+
+                b.Navigation("Actor");
+
+                b.Navigation("Incident");
+
+                b.Navigation("NewAssignedToUser");
+
+                b.Navigation("NewPriority");
+
+                b.Navigation("NewStatus");
+
+                b.Navigation("PreviousAssignedToUser");
+
+                b.Navigation("PreviousPriority");
+
+                b.Navigation("PreviousStatus");
+
+                b.Navigation("ReopeningRequest");
             });
 
         modelBuilder.Entity("Itsmi.Api.Entities.IncidentReopeningRequest", b =>
