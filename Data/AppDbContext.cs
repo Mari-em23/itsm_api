@@ -105,8 +105,10 @@ public class AppDbContext : DbContext
             entity.Property(e => e.Label).HasMaxLength(100);
             entity.HasIndex(e => e.Label).IsUnique();
         });
+        modelBuilder.HasSequence<int>("TicketReferenceSequence").StartsAt(0).IncrementsBy(1); 
         modelBuilder.Entity<Incident>(entity =>
         {
+            entity.Property(e => e.TicketReference).HasDefaultValueSql("CONCAT('TICKET-', YEAR(GETUTCDATE()), '-', FORMAT(NEXT VALUE FOR TicketReferenceSequence, '000000'))");
             entity.Property(e => e.TicketReference).HasMaxLength(100);
             entity.Property(e => e.Title).HasMaxLength(256);
             entity.Property(e => e.Description).HasMaxLength(2000);
@@ -167,5 +169,6 @@ public class AppDbContext : DbContext
             entity.HasOne(a => a.PreviousAssignedToUser).WithMany().HasForeignKey(a => a.PreviousAssignedTo).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(a => a.NewAssignedToUser).WithMany().HasForeignKey(a => a.NewAssignedTo).OnDelete(DeleteBehavior.Restrict);
         });
+
     }
 }

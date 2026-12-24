@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223120657_AddedPreviousAndNewResolutionDescColumnsToActivity";
+    public override string LastMigrationId => "20261224103320_AddTicketSequence";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.HasSequence<int>("TicketReferenceSequence")
+            .StartsAt(0L);
 
         modelBuilder.Entity("Itsmi.Api.Entities.ActionName", b =>
             {
@@ -241,9 +244,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<string>("TicketReference")
                     .IsRequired()
+                    .ValueGeneratedOnAdd()
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)")
-                    .HasColumnName("ticket_reference");
+                    .HasColumnName("ticket_reference")
+                    .HasDefaultValueSql("CONCAT('TICKET-', YEAR(GETUTCDATE()), '-', FORMAT(NEXT VALUE FOR TicketReferenceSequence, '000000'))");
 
                 b.Property<string>("Title")
                     .IsRequired()
