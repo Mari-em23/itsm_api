@@ -105,7 +105,7 @@ public class AppDbContext : DbContext
             entity.Property(e => e.Label).HasMaxLength(100);
             entity.HasIndex(e => e.Label).IsUnique();
         });
-        modelBuilder.HasSequence<int>("TicketReferenceSequence").StartsAt(0).IncrementsBy(1); 
+        modelBuilder.HasSequence<int>("TicketReferenceSequence").StartsAt(1).IncrementsBy(1); 
         modelBuilder.Entity<Incident>(entity =>
         {
             entity.Property(e => e.TicketReference).HasDefaultValueSql("CONCAT('TICKET-', YEAR(GETUTCDATE()), '-', FORMAT(NEXT VALUE FOR TicketReferenceSequence, '000000'))");

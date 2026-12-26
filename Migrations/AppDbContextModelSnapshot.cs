@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224103320_AddTicketSequence";
+    public override string LastMigrationId => "20261225144459_SyncModel";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,8 +27,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.HasSequence<int>("TicketReferenceSequence")
-            .StartsAt(0L);
+        modelBuilder.HasSequence<int>("TicketReferenceSequence");
 
         modelBuilder.Entity("Itsmi.Api.Entities.ActionName", b =>
             {
